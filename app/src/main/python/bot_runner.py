@@ -27,7 +27,8 @@ WELCOME_TEXT = (
     "<code>123456789 Password123</code>\n\n"
     "💡 <b>مثال لتحديد فصول معينة (مثلاً من 1 إلى 10):</b>\n"
     "<code>123456789 Password123 1 10</code>\n"
-    "━━━━━━━━━━━━━━━━━━━"
+    "━━━━━━━━━━━━━━━━━━━\n"
+    "👨‍💻 <b>Developed by Omar</b>"
 )
 
 _active_locks = set()

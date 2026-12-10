@@ -46,6 +46,15 @@
                         android:text="تشغيل بوت حل كوريو مباشرة من الهاتف"
                         android:textColor="@color/text_muted"
                         android:textSize="13sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Developed by Omar"
+                        android:textColor="@color/accent_blue"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
 
                 <TextView
