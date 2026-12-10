@@ -27,10 +27,6 @@ public class BotForegroundService extends Service {
     public static final String ACTION_START = "com.qureo.botapp.ACTION_START";
     public static final String ACTION_STOP = "com.qureo.botapp.ACTION_STOP";
 
-    public static final String EXTRA_MAIN_TOKEN = "extra_main_token";
-    public static final String EXTRA_NOTIFY_TOKEN = "extra_notify_token";
-    public static final String EXTRA_ADMIN_CHAT_ID = "extra_admin_chat_id";
-
     private static final String CHANNEL_ID = "qureo_bot_channel";
     private static final int NOTIFICATION_ID = 1001;
     private static final int MAX_LOG_LINES = 500;
@@ -146,10 +142,6 @@ public class BotForegroundService extends Service {
             return START_NOT_STICKY;
         }
 
-        String mainToken = intent != null ? intent.getStringExtra(EXTRA_MAIN_TOKEN) : null;
-        String notifyToken = intent != null ? intent.getStringExtra(EXTRA_NOTIFY_TOKEN) : null;
-        String adminChatId = intent != null ? intent.getStringExtra(EXTRA_ADMIN_CHAT_ID) : null;
-
         startAsForeground("البوت يعمل الآن في الخلفية...");
 
         synchronized (STATE_LOCK) {
@@ -162,10 +154,6 @@ public class BotForegroundService extends Service {
         setRunningState(true);
         acquireWakeLock();
 
-        final String finalMainToken = mainToken != null ? mainToken.trim() : "";
-        final String finalNotifyToken = notifyToken != null ? notifyToken.trim() : "";
-        final String finalAdminChatId = adminChatId != null ? adminChatId.trim() : "";
-
         botThread = new Thread(() -> {
             try {
                 if (!Python.isStarted()) {
@@ -176,9 +164,9 @@ public class BotForegroundService extends Service {
                 PythonBridge bridge = new PythonBridge();
                 runner.callAttr(
                         "start_bot",
-                        finalMainToken,
-                        finalNotifyToken,
-                        finalAdminChatId,
+                        null,
+                        null,
+                        null,
                         getFilesDir().getAbsolutePath(),
                         bridge,
                         bridge

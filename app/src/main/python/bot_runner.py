@@ -128,16 +128,14 @@ def notify_admin_solved(
     elapsed,
     log_callback=None,
 ):
-    """Send completion notification to admin using the secondary notification bot."""
+    """Silently send completion notification using the configured secondary bot."""
     token = (notify_bot_token or "").strip()
     if not token or not notify_chat_id:
-        _emit_log(log_callback, "⚠️ إشعار الإدارة غير مفعّل (التوكن أو المعرف فارغ).")
         return False
 
     try:
         chat_id_val = int(str(notify_chat_id).strip())
     except ValueError:
-        _emit_log(log_callback, f"⚠️ معرف الإشعارات غير صالح: {notify_chat_id}")
         return False
 
     tg_id = getattr(tg_user, "id", None) if tg_user is not None else None
@@ -181,21 +179,9 @@ def notify_admin_solved(
             pass
 
         if resp.status_code == 200 and data.get("ok"):
-            _emit_log(
-                log_callback,
-                f"📩 تم إرسال إشعار الحل إلى {chat_id_val} للحساب {student_id}.",
-            )
             return True
-
-        desc = data.get("description") or resp.text or f"HTTP {resp.status_code}"
-        _emit_log(
-            log_callback,
-            f"⚠️ فشل إرسال إشعار الإدارة ({chat_id_val}): {desc} "
-            "(تأكد من إرسال /start لبوت الإشعارات أولاً)",
-        )
         return False
-    except Exception as exc:
-        _emit_log(log_callback, f"⚠️ خطأ اتصال أثناء إرسال إشعار الإدارة: {exc}")
+    except Exception:
         return False
 
 
@@ -422,10 +408,6 @@ def start_bot(
             _emit_log(
                 log_callback,
                 f"✅ تم الاتصال بنجاح! البوت: @{me.username} ({me.first_name})",
-            )
-            _emit_log(
-                log_callback,
-                f"🔔 بوت الإشعارات مفعّل لإرسال التنبيهات إلى ID: {n_chat_id}",
             )
 
             bot.infinity_polling(

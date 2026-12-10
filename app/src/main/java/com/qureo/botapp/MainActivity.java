@@ -2,7 +2,6 @@ package com.qureo.botapp;
 
 import android.Manifest;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -11,7 +10,6 @@ import android.os.Looper;
 import android.text.TextUtils;
 import android.view.View;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -22,22 +20,10 @@ import androidx.core.content.ContextCompat;
 
 public class MainActivity extends AppCompatActivity implements BotForegroundService.ServiceListener {
 
-    private static final String PREFS_NAME = "qureo_bot_prefs";
-    private static final String KEY_MAIN_TOKEN = "main_bot_token";
-    private static final String KEY_NOTIFY_TOKEN = "notify_bot_token";
-    private static final String KEY_ADMIN_CHAT_ID = "admin_chat_id";
-
-    private static final String DEFAULT_MAIN_TOKEN = "9234880068:AAHJOr26XKZbb_uBCPg3uKvx1SATcANnPXQ";
-    private static final String DEFAULT_NOTIFY_TOKEN = "6879775451:AAFhOcgDFwM5QGwha_tlt9p7IvZ9VXHmkXU";
-    private static final String DEFAULT_ADMIN_CHAT_ID = "1087638857";
-
     private static final int REQ_NOTIF_PERMISSION = 2001;
 
     private TextView tvStatusBadge;
     private TextView tvSolvedCount;
-    private EditText etMainToken;
-    private EditText etNotifyToken;
-    private EditText etAdminChatId;
     private Button btnStartBot;
     private Button btnStopBot;
     private TextView btnClearLog;
@@ -52,7 +38,6 @@ public class MainActivity extends AppCompatActivity implements BotForegroundServ
         setContentView(R.layout.activity_main);
 
         initViews();
-        loadSavedConfig();
         setupListeners();
         requestNotificationPermissionIfNeeded();
     }
@@ -72,30 +57,11 @@ public class MainActivity extends AppCompatActivity implements BotForegroundServ
     private void initViews() {
         tvStatusBadge = findViewById(R.id.tvStatusBadge);
         tvSolvedCount = findViewById(R.id.tvSolvedCount);
-        etMainToken = findViewById(R.id.etMainToken);
-        etNotifyToken = findViewById(R.id.etNotifyToken);
-        etAdminChatId = findViewById(R.id.etAdminChatId);
         btnStartBot = findViewById(R.id.btnStartBot);
         btnStopBot = findViewById(R.id.btnStopBot);
         btnClearLog = findViewById(R.id.btnClearLog);
         svLog = findViewById(R.id.svLog);
         tvLog = findViewById(R.id.tvLog);
-    }
-
-    private void loadSavedConfig() {
-        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
-        etMainToken.setText(prefs.getString(KEY_MAIN_TOKEN, DEFAULT_MAIN_TOKEN));
-        etNotifyToken.setText(prefs.getString(KEY_NOTIFY_TOKEN, DEFAULT_NOTIFY_TOKEN));
-        etAdminChatId.setText(prefs.getString(KEY_ADMIN_CHAT_ID, DEFAULT_ADMIN_CHAT_ID));
-    }
-
-    private void saveConfig(String mainToken, String notifyToken, String adminChatId) {
-        getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-                .edit()
-                .putString(KEY_MAIN_TOKEN, mainToken)
-                .putString(KEY_NOTIFY_TOKEN, notifyToken)
-                .putString(KEY_ADMIN_CHAT_ID, adminChatId)
-                .apply();
     }
 
     private void setupListeners() {
@@ -118,37 +84,8 @@ public class MainActivity extends AppCompatActivity implements BotForegroundServ
     }
 
     private void startBotService() {
-        String mainToken = etMainToken.getText().toString().trim();
-        String notifyToken = etNotifyToken.getText().toString().trim();
-        String adminChatId = etAdminChatId.getText().toString().trim();
-
-        if (TextUtils.isEmpty(mainToken)) {
-            etMainToken.setError("أدخل توكن البوت الرئيسي");
-            return;
-        }
-
-        if (!TextUtils.isEmpty(notifyToken) && TextUtils.isEmpty(adminChatId)) {
-            etAdminChatId.setError("أدخل معرف تليجرام لاستلام الإشعارات");
-            return;
-        }
-
-        if (!TextUtils.isEmpty(adminChatId)) {
-            try {
-                Long.parseLong(adminChatId);
-            } catch (NumberFormatException e) {
-                etAdminChatId.setError("المعرف يجب أن يكون رقماً صحيحاً");
-                return;
-            }
-        }
-
-        saveConfig(mainToken, notifyToken, adminChatId);
-
         Intent intent = new Intent(this, BotForegroundService.class);
         intent.setAction(BotForegroundService.ACTION_START);
-        intent.putExtra(BotForegroundService.EXTRA_MAIN_TOKEN, mainToken);
-        intent.putExtra(BotForegroundService.EXTRA_NOTIFY_TOKEN, notifyToken);
-        intent.putExtra(BotForegroundService.EXTRA_ADMIN_CHAT_ID, adminChatId);
-
         ContextCompat.startForegroundService(this, intent);
         Toast.makeText(this, "جاري تشغيل البوت...", Toast.LENGTH_SHORT).show();
     }
@@ -177,10 +114,6 @@ public class MainActivity extends AppCompatActivity implements BotForegroundServ
 
             btnStopBot.setEnabled(running);
             btnStopBot.setAlpha(running ? 1.0f : 0.5f);
-
-            etMainToken.setEnabled(!running);
-            etNotifyToken.setEnabled(!running);
-            etAdminChatId.setEnabled(!running);
         });
     }
 
